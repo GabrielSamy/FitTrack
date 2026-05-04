@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0A0A0A;--bg2:#141414;--bg3:#1C1C1C;--bg4:#242424;--accent:#C8FF00;--accent2:#00E5FF;--accent3:#FF6B6B;--text:#F0F0F0;--text2:#888;--text3:#555;--border:#2A2A2A;--radius:16px;--radius-sm:10px}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;min-height:100vh;display:flex;justify-content:center}
+h1,h2,h3,.display{font-family:'Syne',sans-serif}
+.phone-wrap{width:390px;min-height:100vh;background:var(--bg);position:relative;display:flex;flex-direction:column}
+.app-header{padding:52px 20px 16px;background:var(--bg)}
+.app-header-row{display:flex;justify-content:space-between;align-items:center}
+.app-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--text)}
+.app-title span{color:var(--accent)}
+.avatar-btn{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:#000;border:none;cursor:pointer}
+.date-row{font-size:12px;color:var(--text3);margin-top:4px}
+.content{flex:1;overflow-y:auto;padding:0 16px 100px;scrollbar-width:none}
+.content::-webkit-scrollbar{display:none}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:390px;background:rgba(10,10,10,0.95);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:10px 8px 24px;z-index:100}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;padding:6px 10px;border-radius:12px;transition:all .2s}
+.nav-item svg{width:22px;height:22px;stroke:var(--text3);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
+.nav-item span{font-size:10px;color:var(--text3);transition:color .2s}
+.nav-item.active svg{stroke:var(--accent)}
+.nav-item.active span{color:var(--accent)}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.card-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.8px}
+.ring-card{background:linear-gradient(135deg,#141414,#1A1F14);border:1px solid #2A3A1A;border-radius:var(--radius);padding:20px;margin-bottom:12px;display:flex;gap:20px;align-items:center}
+.ring-wrap{position:relative;width:88px;height:88px;flex-shrink:0}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.ring-num{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--accent)}
+.ring-sub{font-size:9px;color:var(--text3)}
+.ring-info{flex:1}
+.ring-info h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--text);margin-bottom:10px}
+.mini-bar{margin-bottom:6px}
+.mini-bar-top{display:flex;justify-content:space-between;margin-bottom:3px}
+.mini-bar-label{font-size:10px;color:var(--text3)}
+.mini-bar-val{font-size:10px;color:var(--text2)}
+.bar-track{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.bar-fill{height:100%;border-radius:2px;transition:width .6s ease}
+.macro-row{display:flex;gap:8px;margin-bottom:12px}
+.macro-item{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 8px;text-align:center}
+.macro-dot{width:6px;height:6px;border-radius:50%;margin:0 auto 6px}
+.macro-big{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text)}
+.macro-g{font-size:11px;color:var(--text3)}
+.macro-name{font-size:10px;color:var(--text3);margin-top:2px}
+.exercise-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.exercise-item:last-child{border-bottom:none}
+.ex-num{width:28px;height:28px;border-radius:8px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--accent);flex-shrink:0}
+.ex-info{flex:1}
+.ex-name{font-size:13px;font-weight:500;color:var(--text)}
+.ex-sets{font-size:11px;color:var(--text3);margin-top:2px}
+.ex-vol{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text2)}
+.meal-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.meal-row:last-child{border-bottom:none}
+.meal-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.meal-text{flex:1}
+.meal-name{font-size:13px;font-weight:500;color:var(--text)}
+.meal-desc{font-size:11px;color:var(--text3);margin-top:1px}
+.meal-kcal{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text)}
+.measures-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.measure-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px}
+.measure-label{font-size:10px;color:var(--text3);margin-bottom:4px}
+.measure-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--text)}
+.measure-unit{font-size:11px;color:var(--text3)}
+.measure-delta{font-size:11px;margin-top:4px}
+.delta-down{color:#00E5A0}.delta-up{color:var(--accent3)}
+.section-tag{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin:18px 0 10px}
+.streak-row{display:flex;gap:6px;margin-bottom:12px;justify-content:space-between}
+.streak-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.streak-circle{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500}
+.streak-done{background:var(--accent);color:#000}
+.streak-today{background:var(--bg3);border:2px solid var(--accent);color:var(--accent)}
+.streak-miss{background:var(--bg3);color:var(--text3)}
+.streak-label{font-size:9px;color:var(--text3)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);z-index:200;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{width:390px;background:var(--bg2);border-radius:24px 24px 0 0;padding:24px 20px 40px;transform:translateY(100%);transition:transform .35s cubic-bezier(.34,1.2,.64,1);max-height:92vh;overflow-y:auto;scrollbar-width:none}
+.modal::-webkit-scrollbar{display:none}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--text);margin-bottom:20px}
+.modal-handle{width:40px;height:4px;background:var(--bg4);border-radius:2px;margin:0 auto 16px}
+.form-group{margin-bottom:14px}
+.form-label{font-size:11px;color:var(--text3);margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:.6px}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none}
+.form-input:focus{border-color:var(--accent)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-primary{width:100%;background:var(--accent);color:#000;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;border:none;border-radius:var(--radius-sm);padding:14px;cursor:pointer;margin-top:8px}
+.btn-secondary{width:100%;background:var(--bg3);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;cursor:pointer;margin-top:6px}
+.fab{position:fixed;bottom:84px;right:calc(50% - 195px + 16px);width:52px;height:52px;background:var(--accent);border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:99;box-shadow:0 4px 24px rgba(200,255,0,.25)}
+.fab svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2.8;stroke-linecap:round}
+.food-result-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.food-result-item:hover .food-result-name{color:var(--accent)}
+.food-result-name{font-size:13px;color:var(--text)}
+.food-result-kcal{font-size:12px;color:var(--text3)}
+.week-bars{display:flex;gap:6px;align-items:flex-end;height:80px;margin:16px 0 8px}
+.week-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.week-bar-track{flex:1;width:100%;background:var(--bg3);border-radius:4px;display:flex;align-items:flex-end;overflow:hidden}
+.week-bar-fill{width:100%;background:var(--accent);border-radius:4px;transition:height .6s ease}
+.week-bar-label{font-size:9px;color:var(--text3)}
+.empty-state{text-align:center;padding:32px 20px;color:var(--text3)}
+.empty-icon{font-size:32px;margin-bottom:8px}
+.empty-text{font-size:13px}
+select.form-input{appearance:none}
+.ai-card{background:linear-gradient(135deg,#0F1A0F,#0A140F);border:1px solid #1A3A1A;border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.ai-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ai-badge{background:var(--accent);color:#000;font-family:'Syne',sans-serif;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;letter-spacing:.5px}
+.ai-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text)}
+.ai-messages{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;margin-bottom:12px;scrollbar-width:none}
+.ai-messages::-webkit-scrollbar{display:none}
+.ai-msg{padding:10px 13px;border-radius:12px;font-size:13px;line-height:1.5}
+.ai-msg.user{background:var(--bg3);color:var(--text);align-self:flex-end;max-width:85%;border-bottom-right-radius:4px}
+.ai-msg.assistant{background:#1A2A1A;color:#D0FFD0;align-self:flex-start;max-width:90%;border-bottom-left-radius:4px;border:1px solid #2A4A2A}
+.ai-msg.loading{color:var(--text3);font-style:italic}
+.ai-input-row{display:flex;gap:8px}
+.ai-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 13px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none}
+.ai-input:focus{border-color:var(--accent)}
+.ai-send{width:40px;height:40px;background:var(--accent);border:none;border-radius:var(--radius-sm);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ai-send svg{width:18px;height:18px;stroke:#000;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.quick-prompts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.quick-prompt{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:11px;color:var(--text2);cursor:pointer;white-space:nowrap;transition:all .2s}
+.quick-prompt:hover{border-color:var(--accent);color:var(--accent)}
+.tdee-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.tdee-big{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:var(--accent)}
+.tdee-row{display:flex;gap:8px;margin-top:10px}
+.tdee-item{flex:1;background:var(--bg3);border-radius:var(--radius-sm);padding:10px;text-align:center}
+.tdee-item-val{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--text)}
+.tdee-item-label{font-size:10px;color:var(--text3);margin-top:2px}
+@media(max-width:420px){.phone-wrap{width:100%}.bottom-nav{width:100%}.modal{width:100%}.fab{right:16px}}
+</style>
+</head>
+<body>
+<div class="phone-wrap" id="app">
+<div class="app-header">
+  <div class="app-header-row">
+    <div>
+      <div class="date-row" id="dateRow"></div>
+      <div class="app-title">Fit<span>Track</span></div>
+    </div>
+    <button class="avatar-btn">YO</button>
+  </div>
+</div>
+<div class="content" id="pageContent"></div>
+<button class="fab" id="fabBtn">
+  <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+<nav class="bottom-nav">
+  <button class="nav-item active" data-page="home">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Início</span>
+  </button>
+  <button class="nav-item" data-page="treino">
+    <svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11M3 12h3M18 12h3M12 3v3M12 18v3"/></svg>
+    <span>Treinos</span>
+  </button>
+  <button class="nav-item" data-page="dieta">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></svg>
+    <span>Dieta</span>
+  </button>
+  <button class="nav-item" data-page="medidas">
+    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <span>Medidas</span>
+  </button>
+  <button class="nav-item" data-page="ia">
+    <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M18 2v6h6"/><path d="M9 12l2 2 4-4"/></svg>
+    <span>IA</span>
+  </button>
+</nav>
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent"><div class="modal-handle"></div></div>
+</div>
+</div>
+
+<script>
+const days=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const months=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const now=new Date();
+document.getElementById('dateRow').textContent=`${days[now.getDay()]}, ${now.getDate()} de ${months[now.getMonth()]} ${now.getFullYear()}`;
+const todayKey=`${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}`;
+
+const FOOD_DB=[
+  {name:'Frango grelhado (100g)',kcal:165,p:31,c:0,g:3.6},
+  {name:'Arroz branco cozido (100g)',kcal:130,p:2.7,c:28,g:0.3},
+  {name:'Ovo inteiro',kcal:78,p:6,c:0.6,g:5},
+  {name:'Whey Protein (30g)',kcal:120,p:24,c:3,g:2},
+  {name:'Banana média',kcal:89,p:1.1,c:23,g:0.3},
+  {name:'Aveia (40g)',kcal:148,p:5,c:26,g:3},
+  {name:'Batata doce (100g)',kcal:86,p:1.6,c:20,g:0.1},
+  {name:'Brócolis (100g)',kcal:34,p:2.8,c:7,g:0.4},
+  {name:'Azeite (10ml)',kcal:88,p:0,c:0,g:10},
+  {name:'Leite integral (200ml)',kcal:122,p:6.4,c:9.4,g:6.4},
+  {name:'Pão integral (fatia)',kcal:69,p:3.5,c:12,g:1},
+  {name:'Queijo cottage (100g)',kcal:98,p:12,c:3.4,g:4.3},
+  {name:'Atum em lata (100g)',kcal:132,p:29,c:0,g:1},
+  {name:'Maçã média',kcal:52,p:0.3,c:14,g:0.2},
+  {name:'Pasta de amendoim (30g)',kcal:188,p:8,c:6,g:16},
+  {name:'Iogurte grego (100g)',kcal:97,p:9,c:4,g:5},
+  {name:'Salmão (100g)',kcal:208,p:20,c:0,g:13},
+  {name:'Feijão cozido (100g)',kcal:77,p:5,c:14,g:0.5},
+];
+const WORKOUT_EXERCISES=['Supino reto','Supino inclinado','Crucifixo','Flexão','Desenvolvimento','Rosca direta','Rosca alternada','Tríceps pulley','Tríceps testa','Agachamento','Leg press','Cadeira extensora','Mesa flexora','Stiff','Levantamento terra','Barra fixa','Remada curvada','Pulldown','Desenvolvimento Arnold','Elevação lateral','Panturrilha','Abdominais','Corrida','Ciclismo','Elíptico','Pular corda'];
+
+let state={
+  page:'home',
+  workouts:JSON.parse(localStorage.getItem('ft_workouts')||'{}'),
+  meals:JSON.parse(localStorage.getItem('ft_meals')||'{}'),
+  measures:JSON.parse(localStorage.getItem('ft_measures')||'[]'),
+  profile:JSON.parse(localStorage.getItem('ft_profile')||'null'),
+  goals:{kcal:2800,p:160,c:280,g:70},
+  aiMessages:[]
+};
+
+function save(){
+  localStorage.setItem('ft_workouts',JSON.stringify(state.workouts));
+  localStorage.setItem('ft_meals',JSON.stringify(state.meals));
+  localStorage.setItem('ft_measures',JSON.stringify(state.measures));
+  if(state.profile)localStorage.setItem('ft_profile',JSON.stringify(state.profile));
+}
+function todayMeals(){return state.meals[todayKey]||[];}
+function todayWorkouts(){return state.workouts[todayKey]||[];}
+function totals(){const m=todayMeals();return m.reduce((a,x)=>({kcal:a.kcal+x.kcal,p:a.p+x.p,c:a.c+x.c,g:a.g+x.g}),{kcal:0,p:0,c:0,g:0});}
+function pct(v,t){return Math.min(100,Math.round(v/t*100));}
+function formatDate(k){const[y,m,d]=k.split('-');return `${d}/${m}/${y}`;}
+
+function calcTDEE(p){
+  if(!p)return null;
+  const{peso,altura,idade,sexo,atividade}=p;
+  let bmr=sexo==='M'?(10*peso)+(6.25*altura)-(5*idade)+5:(10*peso)+(6.25*altura)-(5*idade)-161;
+  const mults={sedentario:1.2,leve:1.375,moderado:1.55,intenso:1.725,extremo:1.9};
+  const tdee=Math.round(bmr*(mults[atividade]||1.55));
+  return{bmr:Math.round(bmr),tdee,emagrecer:tdee-500,manter:tdee,ganhar:tdee+300};
+}
+
+function renderHome(){
+  const t=totals();const g=state.goals;const w=todayWorkouts();
+  const wkcal=w.reduce((a,x)=>a+(x.burnedKcal||0),0);
+  const lastMeasure=state.measures.length?state.measures[state.measures.length-1]:null;
+  const weekDays=['D','S','T','Q','Q','S','S'];
+  const streak=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(now);d.setDate(d.getDate()-i);
+    const k=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+    const done=(state.meals[k]&&state.meals[k].length>0)||(state.workouts[k]&&state.workouts[k].length>0);
+    streak.push({label:weekDays[d.getDay()],done,today:i===0});
+  }
+  const circumference=2*Math.PI*36;
+  const dashArray=`${(pct(t.kcal,g.kcal)/100*circumference).toFixed(1)} ${circumference}`;
+  const tdeeData=state.profile?calcTDEE(state.profile):null;
+  return `
+  ${tdeeData?`<div class="tdee-card">
+    <div class="card-title" style="margin-bottom:8px">Seu TDEE calculado</div>
+    <div class="tdee-big">${tdeeData.tdee.toLocaleString('pt-BR')}</div>
+    <div style="font-size:11px;color:var(--text3);margin-top:2px">kcal/dia para manter o peso</div>
+    <div class="tdee-row">
+      <div class="tdee-item"><div class="tdee-item-val" style="color:var(--accent3)">${tdeeData.emagrecer}</div><div class="tdee-item-label">Emagrecer</div></div>
+      <div class="tdee-item"><div class="tdee-item-val">${tdeeData.manter}</div><div class="tdee-item-label">Manter</div></div>
+      <div class="tdee-item"><div class="tdee-item-val" style="color:var(--accent2)">${tdeeData.ganhar}</div><div class="tdee-item-label">Ganhar massa</div></div>
+    </div>
+  </div>`:'<div style="background:var(--bg2);border:1px dashed var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px;text-align:center;cursor:pointer" onclick="openProfileModal()"><div style="font-size:12px;color:var(--accent);font-weight:600">+ Configure seu perfil</div><div style="font-size:11px;color:var(--text3);margin-top:4px">Para calcular TDEE e metas personalizadas</div></div>'}
+  <div class="ring-card">
+    <div class="ring-wrap">
+      <svg width="88" height="88" viewBox="0 0 88 88">
+        <circle cx="44" cy="44" r="36" fill="none" stroke="#222" stroke-width="9"/>
+        <circle cx="44" cy="44" r="36" fill="none" stroke="#C8FF00" stroke-width="9" stroke-dasharray="${dashArray}" stroke-linecap="round"/>
+      </svg>
+      <div class="ring-center"><div class="ring-num">${t.kcal.toLocaleString('pt-BR')}</div><div class="ring-sub">kcal</div></div>
+    </div>
+    <div class="ring-info">
+      <h3>Calorias hoje</h3>
+      <div class="mini-bar">
+        <div class="mini-bar-top"><span class="mini-bar-label">Ingeridas</span><span class="mini-bar-val">${t.kcal} / ${g.kcal}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct(t.kcal,g.kcal)}%;background:#C8FF00"></div></div>
+      </div>
+      <div class="mini-bar">
+        <div class="mini-bar-top"><span class="mini-bar-label">Queimadas</span><span class="mini-bar-val">${wkcal} kcal</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct(wkcal,600)}%;background:#00E5FF"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="macro-row">
+    <div class="macro-item"><div class="macro-dot" style="background:#C8FF00"></div><div class="macro-big">${t.p}</div><div class="macro-g">g</div><div class="macro-name">Proteína</div></div>
+    <div class="macro-item"><div class="macro-dot" style="background:#00E5FF"></div><div class="macro-big">${t.c}</div><div class="macro-g">g</div><div class="macro-name">Carbs</div></div>
+    <div class="macro-item"><div class="macro-dot" style="background:#FF6B6B"></div><div class="macro-big">${t.g}</div><div class="macro-g">g</div><div class="macro-name">Gordura</div></div>
+  </div>
+  <div class="section-tag">Sequência semanal</div>
+  <div class="streak-row">${streak.map(s=>`<div class="streak-day"><div class="streak-circle ${s.today?'streak-today':s.done?'streak-done':'streak-miss'}">${s.today?'•':s.done?'✓':'×'}</div><div class="streak-label">${s.label}</div></div>`).join('')}</div>
+  <div class="section-tag">Treinos de hoje</div>
+  <div class="card">${w.length===0?`<div class="empty-state"><div class="empty-icon">🏋️</div><div class="empty-text">Nenhum treino registrado hoje</div></div>`:w.map(wo=>`<div class="exercise-item"><div class="ex-num">${wo.sets}</div><div class="ex-info"><div class="ex-name">${wo.name}</div><div class="ex-sets">${wo.sets} séries · ${wo.reps} reps · ${wo.weight}kg</div></div><div class="ex-vol">${(wo.sets*wo.reps*wo.weight).toLocaleString('pt-BR')}kg</div></div>`).join('')}</div>
+  ${lastMeasure?`<div class="section-tag">Últimas medidas</div><div class="measures-grid"><div class="measure-card"><div class="measure-label">Peso</div><div><span class="measure-val">${lastMeasure.peso}</span><span class="measure-unit"> kg</span></div></div><div class="measure-card"><div class="measure-label">% Gordura</div><div><span class="measure-val">${lastMeasure.gordura||'—'}</span><span class="measure-unit"> %</span></div></div></div>`:''}`;
+}
+
+function renderTreino(){
+  const w=todayWorkouts();const totalVol=w.reduce((a,x)=>a+x.sets*x.reps*x.weight,0);
+  return `
+  <div class="card">
+    <div class="card-header"><span class="card-title">Hoje</span>${w.length>0?`<span style="font-size:12px;color:var(--text3)">${w.length} exerc. · ${totalVol.toLocaleString('pt-BR')}kg vol.</span>`:''}</div>
+    ${w.length===0?`<div class="empty-state"><div class="empty-icon">💪</div><div class="empty-text">Adicione exercícios com o botão +</div></div>`:w.map((wo,i)=>`<div class="exercise-item"><div class="ex-num">${i+1}</div><div class="ex-info"><div class="ex-name">${wo.name}</div><div class="ex-sets">${wo.sets} séries × ${wo.reps} reps × ${wo.weight}kg</div>${wo.burnedKcal?`<div style="font-size:10px;color:var(--accent2);margin-top:2px">${wo.burnedKcal} kcal queimadas</div>`:''}</div><button onclick="removeWorkout(${i})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px">×</button></div>`).join('')}
+  </div>
+  <div class="section-tag">Histórico recente</div>
+  ${Object.entries(state.workouts).slice(-5).reverse().filter(([k])=>k!==todayKey).map(([k,ws])=>`<div class="card" style="margin-bottom:8px"><div class="card-header"><span class="card-title">${formatDate(k)}</span><span style="font-size:12px;color:var(--text3)">${ws.length} exerc.</span></div>${ws.map(wo=>`<div class="exercise-item"><div class="ex-num">•</div><div class="ex-info"><div class="ex-name">${wo.name}</div><div class="ex-sets">${wo.sets}×${wo.reps} · ${wo.weight}kg</div></div><div class="ex-vol">${(wo.sets*wo.reps*wo.weight).toLocaleString('pt-BR')}kg</div></div>`).join('')}</div>`).join('')||`<div class="empty-state" style="padding:20px"><div class="empty-text">Nenhum histórico ainda</div></div>`}`;
+}
+
+function renderDieta(){
+  const m=todayMeals();
+  const mealColors=['#FFB347','#C8FF00','#00E5FF','#FF6B6B','#A78BFA','#888'];
+  const mealTypes=['Café da manhã','Almoço','Lanche','Pré-treino','Jantar','Ceia'];
+  return `
+  <div class="card">
+    <div class="card-header"><span class="card-title">Refeições de hoje</span></div>
+    ${m.length===0?`<div class="empty-state"><div class="empty-icon">🥗</div><div class="empty-text">Adicione refeições com o botão +</div></div>`:m.map((meal,i)=>`<div class="meal-row"><div class="meal-dot" style="background:${mealColors[meal.mealType%mealColors.length]}"></div><div class="meal-text"><div class="meal-name">${meal.name}</div><div class="meal-desc">${mealTypes[meal.mealType]} · P:${meal.p}g C:${meal.c}g G:${meal.g}g</div></div><div style="display:flex;align-items:center;gap:8px"><div class="meal-kcal">${meal.kcal}</div><button onclick="removeMeal(${i})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px">×</button></div></div>`).join('')}
+  </div>
+  ${m.length>0?`<div class="macro-row">${['Proteína','Carbs','Gordura'].map((n,i)=>{const vals=[totals().p,totals().c,totals().g];const gls=[state.goals.p,state.goals.c,state.goals.g];const colors=['#C8FF00','#00E5FF','#FF6B6B'];return`<div class="macro-item"><div class="macro-dot" style="background:${colors[i]}"></div><div class="macro-big">${vals[i]}</div><div class="macro-g">/ ${gls[i]}g</div><div class="macro-name">${n}</div></div>`;}).join('')}</div>`:''}
+  <div class="section-tag">Banco de alimentos</div>
+  <div class="card">${FOOD_DB.slice(0,8).map(f=>`<div class="food-result-item" onclick="quickAddFood(${JSON.stringify(f).replace(/"/g,"'")})"><div><div class="food-result-name">${f.name}</div><div style="font-size:10px;color:var(--text3)">P:${f.p}g C:${f.c}g G:${f.g}g</div></div><div style="display:flex;align-items:center;gap:8px"><div class="food-result-kcal">${f.kcal} kcal</div><div style="color:var(--accent);font-size:18px">+</div></div></div>`).join('')}</div>`;
+}
+
+function renderMedidas(){
+  const all=state.measures;const last=all.length?all[all.length-1]:null;const prev=all.length>1?all[all.length-2]:null;
+  function delta(key){if(!last||!prev||!last[key]||!prev[key])return'';const d=(last[key]-prev[key]).toFixed(1);return d>0?`<span class="measure-delta delta-up">▲ ${d}</span>`:`<span class="measure-delta delta-down">▼ ${Math.abs(d)}</span>`;}
+  return `
+  ${last?`<div class="measures-grid">
+    <div class="measure-card"><div class="measure-label">Peso</div><div><span class="measure-val">${last.peso||'—'}</span><span class="measure-unit"> kg</span></div>${delta('peso')}</div>
+    <div class="measure-card"><div class="measure-label">% Gordura</div><div><span class="measure-val">${last.gordura||'—'}</span><span class="measure-unit"> %</span></div>${delta('gordura')}</div>
+    <div class="measure-card"><div class="measure-label">Cintura</div><div><span class="measure-val">${last.cintura||'—'}</span><span class="measure-unit"> cm</span></div>${delta('cintura')}</div>
+    <div class="measure-card"><div class="measure-label">Bíceps</div><div><span class="measure-val">${last.biceps||'—'}</span><span class="measure-unit"> cm</span></div>${delta('biceps')}</div>
+    <div class="measure-card"><div class="measure-label">Peito</div><div><span class="measure-val">${last.peito||'—'}</span><span class="measure-unit"> cm</span></div>${delta('peito')}</div>
+    <div class="measure-card"><div class="measure-label">Coxa</div><div><span class="measure-val">${last.coxa||'—'}</span><span class="measure-unit"> cm</span></div>${delta('coxa')}</div>
+  </div>`:
+  `<div class="empty-state"><div class="empty-icon">📏</div><div class="empty-text">Adicione suas primeiras medidas com o botão +</div></div>`}
+  <div class="section-tag">Histórico</div>
+  ${all.slice().reverse().map((m,i)=>`<div class="card" style="margin-bottom:8px"><div class="card-header"><span class="card-title">${m.date}</span><button onclick="removeMeasure(${all.length-1-i})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px">×</button></div><div style="display:flex;flex-wrap:wrap;gap:8px">${m.peso?`<span style="font-size:12px;color:var(--text2)">Peso: <b style="color:var(--text)">${m.peso}kg</b></span>`:''}${m.gordura?`<span style="font-size:12px;color:var(--text2)">Gordura: <b style="color:var(--text)">${m.gordura}%</b></span>`:''}${m.cintura?`<span style="font-size:12px;color:var(--text2)">Cintura: <b style="color:var(--text)">${m.cintura}cm</b></span>`:''}${m.biceps?`<span style="font-size:12px;color:var(--text2)">Bíceps: <b style="color:var(--text)">${m.biceps}cm</b></span>`:''}${m.peito?`<span style="font-size:12px;color:var(--text2)">Peito: <b style="color:var(--text)">${m.peito}cm</b></span>`:''}</div></div>`).join('')||`<div style="color:var(--text3);font-size:13px;text-align:center;padding:16px">Sem histórico ainda</div>`}`;
+}
+
+function buildAIContext(){
+  const p=state.profile;const t=totals();const w=todayWorkouts();const tdee=p?calcTDEE(p):null;
+  const last=state.measures.length?state.measures[state.measures.length-1]:null;
+  return `Você é um personal trainer e nutricionista virtual chamado FitAI, integrado ao app FitTrack. Responda sempre em português. Seja objetivo e prático. Máximo 200 palavras por resposta.
+
+Dados do usuário hoje:
+- Calorias ingeridas: ${t.kcal} kcal (meta: ${state.goals.kcal})
+- Proteína: ${t.p}g | Carbs: ${t.c}g | Gordura: ${t.g}g
+- Treinos hoje: ${w.length>0?w.map(x=>`${x.name} ${x.sets}x${x.reps} ${x.weight}kg`).join(', '):'nenhum'}
+${p?`- Perfil: ${p.sexo==='M'?'Homem':'Mulher'}, ${p.idade} anos, ${p.peso}kg, ${p.altura}cm, atividade: ${p.atividade}`:'- Perfil: não configurado'}
+${tdee?`- TDEE calculado: ${tdee.tdee} kcal/dia`:''}
+${last?`- Últimas medidas: peso ${last.peso}kg${last.gordura?`, gordura ${last.gordura}%`:''}${last.cintura?`, cintura ${last.cintura}cm`:''}`:''}`;
+}
+
+function renderIA(){
+  const quickPrompts=['Sugerir treino hoje','Analisar minha dieta','Quanto falta de proteína?','Dica para emagrecer','Montar plano semanal','Analisar meus macros'];
+  return `
+  <div class="ai-card">
+    <div class="ai-header"><div class="ai-badge">IA</div><div class="ai-title">FitAI — Seu coach pessoal</div></div>
+    <div class="quick-prompts">${quickPrompts.map(q=>`<button class="quick-prompt" onclick="sendQuickPrompt('${q}')">${q}</button>`).join('')}</div>
+    <div class="ai-messages" id="aiMessages">
+      ${state.aiMessages.length===0?`<div class="ai-msg assistant">Olá! Sou o FitAI, seu coach pessoal. Posso analisar seus treinos, dieta e medidas, calcular seus macros ideais e sugerir treinos. Como posso ajudar?</div>`:state.aiMessages.map(m=>`<div class="ai-msg ${m.role}">${m.content}</div>`).join('')}
+    </div>
+    <div class="ai-input-row">
+      <input class="ai-input" id="aiInput" placeholder="Pergunte algo..." onkeydown="if(event.key==='Enter')sendAI()">
+      <button class="ai-send" onclick="sendAI()">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+  ${!state.profile?`<div style="background:var(--bg2);border:1px dashed var(--border);border-radius:var(--radius);padding:14px;text-align:center;cursor:pointer;margin-bottom:12px" onclick="openProfileModal()"><div style="font-size:12px;color:var(--accent);font-weight:600">⚙ Configurar perfil para respostas personalizadas</div><div style="font-size:11px;color:var(--text3);margin-top:4px">Peso, altura, idade, objetivo…</div></div>`:''}
+  <div class="section-tag">Progresso — 7 dias</div>
+  ${renderProgressoBrief()}`;
+}
+
+function renderProgressoBrief(){
+  const allDays=Object.keys(state.meals).sort().slice(-7);
+  const weekData=allDays.map(k=>{const ms=state.meals[k]||[];return ms.reduce((a,x)=>a+x.kcal,0);});
+  const maxKcal=Math.max(...weekData,1);
+  const wLabels=allDays.map(k=>{const d=new Date(k);return days[d.getDay()];});
+  return `
+  <div class="card">
+    ${weekData.length>0?`<div class="week-bars">${weekData.map((v,i)=>`<div class="week-bar-wrap"><div class="week-bar-track"><div class="week-bar-fill" style="height:${Math.round(v/maxKcal*100)}%"></div></div><div class="week-bar-label">${wLabels[i]||'?'}</div></div>`).join('')}</div><div style="font-size:11px;color:var(--text3)">Média: ${Math.round(weekData.reduce((a,v)=>a+v,0)/Math.max(weekData.length,1))} kcal/dia</div>`:`<div class="empty-state" style="padding:16px"><div class="empty-text">Sem dados ainda</div></div>`}
+  </div>
+  <div class="card">
+    <div class="card-title" style="margin-bottom:12px">Resumo</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--text3);font-size:13px">Treinos registrados</span><span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--text)">${Object.keys(state.workouts).length}</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--text3);font-size:13px">Refeições registradas</span><span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--text)">${Object.values(state.meals).reduce((a,v)=>a+v.length,0)}</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--text3);font-size:13px">Medições corporais</span><span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--text)">${state.measures.length}</span></div>
+    </div>
+  </div>`;
+}
+
+window.sendQuickPrompt=function(q){const inp=document.getElementById('aiInput');if(inp)inp.value=q;sendAI();}
+window.sendAI=async function(){
+  const inp=document.getElementById('aiInput');
+  const text=inp?inp.value.trim():'';
+  if(!text)return;
+  inp.value='';
+  state.aiMessages.push({role:'user',content:text});
+  renderAIMessages();
+  const loadingDiv=document.createElement('div');
+  loadingDiv.className='ai-msg assistant loading';
+  loadingDiv.textContent='Pensando...';
+  const container=document.getElementById('aiMessages');
+  if(container){container.appendChild(loadingDiv);container.scrollTop=99999;}
+  try{
+    const messages=state.aiMessages.map(m=>({role:m.role,content:m.content}));
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:buildAIContext(),messages})
+    });
+    const data=await res.json();
+    const reply=data.content&&data.content[0]?data.content[0].text:'Não consegui responder agora.';
+    state.aiMessages.push({role:'assistant',content:reply});
+  }catch(e){
+    state.aiMessages.push({role:'assistant',content:'Erro ao conectar. Verifique sua conexão e tente novamente.'});
+  }
+  renderAIMessages();
+}
+
+function renderAIMessages(){
+  const container=document.getElementById('aiMessages');
+  if(!container)return;
+  container.innerHTML=state.aiMessages.map(m=>`<div class="ai-msg ${m.role}">${m.content}</div>`).join('');
+  container.scrollTop=99999;
+}
+
+function render(){
+  const pages={home:renderHome,treino:renderTreino,dieta:renderDieta,medidas:renderMedidas,ia:renderIA};
+  document.getElementById('pageContent').innerHTML=pages[state.page]();
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===state.page));
+}
+
+window.removeWorkout=function(i){const w=state.workouts[todayKey]||[];w.splice(i,1);state.workouts[todayKey]=w;save();render();}
+window.removeMeal=function(i){const m=state.meals[todayKey]||[];m.splice(i,1);state.meals[todayKey]=m;save();render();}
+window.removeMeasure=function(i){state.measures.splice(i,1);save();render();}
+window.quickAddFood=function(fStr){
+  const f=typeof fStr==='string'?JSON.parse(fStr.replace(/'/g,'"')):fStr;
+  if(!state.meals[todayKey])state.meals[todayKey]=[];
+  state.meals[todayKey].push({...f,mealType:2});
+  save();render();
+}
+
+document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{state.page=b.dataset.page;render();}));
+document.getElementById('fabBtn').addEventListener('click',()=>{
+  const maps={home:openWorkoutModal,treino:openWorkoutModal,dieta:openMealModal,medidas:openMeasureModal,ia:openProfileModal};
+  (maps[state.page]||openWorkoutModal)();
+});
+
+function openModal(html){
+  document.getElementById('modalContent').innerHTML=`<div class="modal-handle"></div>${html}`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+document.getElementById('modalOverlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');}
+
+function openWorkoutModal(){
+  const opts=WORKOUT_EXERCISES.map(e=>`<option value="${e}">${e}</option>`).join('');
+  openModal(`<div class="modal-title">Adicionar exercício</div>
+    <div class="form-group"><label class="form-label">Exercício</label><select class="form-input" id="woName"><option value="">Selecione...</option>${opts}</select></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Séries</label><input class="form-input" id="woSets" type="number" min="1" max="20" value="3"></div>
+      <div class="form-group"><label class="form-label">Reps</label><input class="form-input" id="woReps" type="number" min="1" max="100" value="12"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Peso (kg)</label><input class="form-input" id="woWeight" type="number" min="0" step="0.5" value="20"></div>
+      <div class="form-group"><label class="form-label">Kcal queimadas</label><input class="form-input" id="woKcal" type="number" min="0" placeholder="opcional"></div>
+    </div>
+    <button class="btn-primary" onclick="saveWorkout()">Salvar exercício</button>
+    <button class="btn-secondary" onclick="closeModal()">Cancelar</button>`);
+}
+window.saveWorkout=function(){
+  const name=document.getElementById('woName').value;
+  if(!name)return;
+  if(!state.workouts[todayKey])state.workouts[todayKey]=[];
+  state.workouts[todayKey].push({name,sets:parseInt(document.getElementById('woSets').value)||3,reps:parseInt(document.getElementById('woReps').value)||12,weight:parseFloat(document.getElementById('woWeight').value)||0,burnedKcal:parseInt(document.getElementById('woKcal').value)||0});
+  save();closeModal();render();
+}
+
+function openMealModal(){
+  const mealTypes=['Café da manhã','Almoço','Lanche','Pré-treino','Jantar','Ceia'];
+  const foodOpts=FOOD_DB.map((f,i)=>`<option value="${i}">${f.name} (${f.kcal}kcal)</option>`).join('');
+  openModal(`<div class="modal-title">Adicionar refeição</div>
+    <div class="form-group"><label class="form-label">Tipo</label><select class="form-input" id="mealType">${mealTypes.map((t,i)=>`<option value="${i}">${t}</option>`).join('')}</select></div>
+    <div class="form-group"><label class="form-label">Alimento (banco de dados)</label><select class="form-input" id="mealFood" onchange="fillFromDB(this.value)"><option value="">Personalizado...</option>${foodOpts}</select></div>
+    <div class="form-group"><label class="form-label">Nome</label><input class="form-input" id="mealName" placeholder="Ex: Frango grelhado"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Kcal</label><input class="form-input" id="mealKcal" type="number" min="0" placeholder="0"></div>
+      <div class="form-group"><label class="form-label">Proteína (g)</label><input class="form-input" id="mealP" type="number" min="0" placeholder="0"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Carbs (g)</label><input class="form-input" id="mealC" type="number" min="0" placeholder="0"></div>
+      <div class="form-group"><label class="form-label">Gordura (g)</label><input class="form-input" id="mealG" type="number" min="0" placeholder="0"></div>
+    </div>
+    <button class="btn-primary" onclick="saveMeal()">Salvar refeição</button>
+    <button class="btn-secondary" onclick="closeModal()">Cancelar</button>`);
+}
+window.fillFromDB=function(idx){
+  if(idx==='')return;const f=FOOD_DB[parseInt(idx)];
+  document.getElementById('mealName').value=f.name;document.getElementById('mealKcal').value=f.kcal;
+  document.getElementById('mealP').value=f.p;document.getElementById('mealC').value=f.c;document.getElementById('mealG').value=f.g;
+}
+window.saveMeal=function(){
+  const name=document.getElementById('mealName').value||'Refeição';
+  if(!state.meals[todayKey])state.meals[todayKey]=[];
+  state.meals[todayKey].push({name,mealType:parseInt(document.getElementById('mealType').value)||0,kcal:parseInt(document.getElementById('mealKcal').value)||0,p:parseInt(document.getElementById('mealP').value)||0,c:parseInt(document.getElementById('mealC').value)||0,g:parseInt(document.getElementById('mealG').value)||0});
+  save();closeModal();render();
+}
+
+function openMeasureModal(){
+  openModal(`<div class="modal-title">Registrar medidas</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Peso (kg)</label><input class="form-input" id="mPeso" type="number" step="0.1" placeholder="80.5"></div>
+      <div class="form-group"><label class="form-label">% Gordura</label><input class="form-input" id="mGordura" type="number" step="0.1" placeholder="15.0"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Cintura (cm)</label><input class="form-input" id="mCintura" type="number" step="0.5" placeholder="82"></div>
+      <div class="form-group"><label class="form-label">Quadril (cm)</label><input class="form-input" id="mQuadril" type="number" step="0.5" placeholder="95"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Bíceps (cm)</label><input class="form-input" id="mBiceps" type="number" step="0.5" placeholder="38"></div>
+      <div class="form-group"><label class="form-label">Peito (cm)</label><input class="form-input" id="mPeito" type="number" step="0.5" placeholder="100"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Coxa (cm)</label><input class="form-input" id="mCoxa" type="number" step="0.5" placeholder="56"></div>
+      <div class="form-group"><label class="form-label">Panturrilha (cm)</label><input class="form-input" id="mPant" type="number" step="0.5" placeholder="38"></div>
+    </div>
+    <button class="btn-primary" onclick="saveMeasure()">Salvar medidas</button>
+    <button class="btn-secondary" onclick="closeModal()">Cancelar</button>`);
+}
+window.saveMeasure=function(){
+  const get=id=>parseFloat(document.getElementById(id).value)||null;
+  state.measures.push({date:`${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`,peso:get('mPeso'),gordura:get('mGordura'),cintura:get('mCintura'),quadril:get('mQuadril'),biceps:get('mBiceps'),peito:get('mPeito'),coxa:get('mCoxa'),panturrilha:get('mPant')});
+  save();closeModal();render();
+}
+
+window.openProfileModal=function(){
+  const p=state.profile||{};
+  openModal(`<div class="modal-title">Meu perfil</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Peso (kg)</label><input class="form-input" id="pPeso" type="number" step="0.1" value="${p.peso||''}" placeholder="80"></div>
+      <div class="form-group"><label class="form-label">Altura (cm)</label><input class="form-input" id="pAltura" type="number" value="${p.altura||''}" placeholder="175"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Idade</label><input class="form-input" id="pIdade" type="number" value="${p.idade||''}" placeholder="25"></div>
+      <div class="form-group"><label class="form-label">Sexo</label><select class="form-input" id="pSexo"><option value="M" ${p.sexo==='M'?'selected':''}>Masculino</option><option value="F" ${p.sexo==='F'?'selected':''}>Feminino</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Nível de atividade</label>
+      <select class="form-input" id="pAtividade">
+        <option value="sedentario" ${p.atividade==='sedentario'?'selected':''}>Sedentário (sem exercício)</option>
+        <option value="leve" ${p.atividade==='leve'?'selected':''}>Leve (1-3x por semana)</option>
+        <option value="moderado" ${p.atividade==='moderado'?'selected':''}>Moderado (3-5x por semana)</option>
+        <option value="intenso" ${p.atividade==='intenso'?'selected':''}>Intenso (6-7x por semana)</option>
+        <option value="extremo" ${p.atividade==='extremo'?'selected':''}>Muito intenso (2x por dia)</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Objetivo</label>
+      <select class="form-input" id="pObjetivo">
+        <option value="emagrecer" ${p.objetivo==='emagrecer'?'selected':''}>Emagrecer</option>
+        <option value="manter" ${p.objetivo==='manter'?'selected':''}>Manter peso</option>
+        <option value="ganhar" ${p.objetivo==='ganhar'?'selected':''}>Ganhar massa muscular</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="saveProfile()">Salvar perfil e calcular TDEE</button>
+    <button class="btn-secondary" onclick="closeModal()">Cancelar</button>`);
+}
+window.saveProfile=function(){
+  const peso=parseFloat(document.getElementById('pPeso').value);
+  const altura=parseFloat(document.getElementById('pAltura').value);
+  const idade=parseInt(document.getElementById('pIdade').value);
+  if(!peso||!altura||!idade)return;
+  state.profile={peso,altura,idade,sexo:document.getElementById('pSexo').value,atividade:document.getElementById('pAtividade').value,objetivo:document.getElementById('pObjetivo').value};
+  const tdee=calcTDEE(state.profile);
+  const objMap={emagrecer:tdee.emagrecer,manter:tdee.manter,ganhar:tdee.ganhar};
+  state.goals.kcal=objMap[state.profile.objetivo]||tdee.manter;
+  state.goals.p=Math.round(peso*2.2);
+  state.goals.c=Math.round((state.goals.kcal*0.45)/4);
+  state.goals.g=Math.round((state.goals.kcal*0.25)/9);
+  save();closeModal();render();
+}
+
+render();
+</script>
+</body>
+</html>
